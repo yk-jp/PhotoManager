@@ -37,6 +37,13 @@ def get_drive_service():
                 return None
 
             port = int(os.environ.get("PORT", 8080))
+            redirect_uri = f"http://127.0.0.1:{port}/"
+            
+            print(f"\n--- OAuth Setup ---")
+            print(f"Using Redirect URI: {redirect_uri}")
+            print(f"Ensure this EXACT URI is added to 'Authorized redirect URIs' in your Google Cloud Console.")
+            print(f"-------------------\n")
+
             client_config = {
                 "installed": {
                     "client_id": client_id,
@@ -46,14 +53,14 @@ def get_drive_service():
                     "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
                     "client_secret": client_secret,
                     "redirect_uris": [
-                        f"http://localhost:{port}/"
+                        redirect_uri
                     ]
                 }
             }
 
             flow = InstalledAppFlow.from_client_config(
                 client_config, SCOPES)
-            creds = flow.run_local_server(port=port)
+            creds = flow.run_local_server(host='127.0.0.1', port=port)
         # Save the credentials for the next run
         with open('token.json', 'w') as token:
             token.write(creds.to_json())

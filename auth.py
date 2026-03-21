@@ -36,6 +36,7 @@ def get_drive_service():
                 print("Error: Missing environment variables for Google Drive API. Please set GOOGLE_CLIENT_ID, GOOGLE_PROJECT_ID, and GOOGLE_CLIENT_SECRET in your .env file.")
                 return None
 
+            port = int(os.environ.get("PORT", 8080))
             client_config = {
                 "installed": {
                     "client_id": client_id,
@@ -45,14 +46,14 @@ def get_drive_service():
                     "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
                     "client_secret": client_secret,
                     "redirect_uris": [
-                        "http://localhost"
+                        f"http://localhost:{port}/"
                     ]
                 }
             }
 
             flow = InstalledAppFlow.from_client_config(
                 client_config, SCOPES)
-            creds = flow.run_local_server(port=0)
+            creds = flow.run_local_server(port=port)
         # Save the credentials for the next run
         with open('token.json', 'w') as token:
             token.write(creds.to_json())

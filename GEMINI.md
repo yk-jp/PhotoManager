@@ -6,8 +6,9 @@
 ### Architecture & Technologies
 - **Language:** Python 3
 - **APIs:** Google Drive API v3
+- **Concurrency:** Multi-threaded processing using `ThreadPoolExecutor` for faster organization.
 - **Authentication:** OAuth 2.0 (using `google-auth-oauthlib`)
-- **Metadata Extraction:** Utilizes Google Drive's `imageMediaMetadata` for capture time, falling back to `createdTime` if necessary.
+- **Metadata Extraction:** Utilizes Google Drive's `imageMediaMetadata` (photos) and `videoMediaMetadata` (videos) for capture time, falling back to `createdTime` if necessary.
 
 ## Building and Running
 
@@ -38,12 +39,16 @@
 - `token.json`: (Generated) Stores user session tokens for subsequent runs.
 
 ### Coding Style
-- **Surgical Metadata Retrieval:** The script requests only specific fields (`imageMediaMetadata`, `createdTime`, `fileExtension`) to minimize API overhead.
+- **Concurrent Processing:** Processes multiple files in parallel (default 10 threads) while ensuring thread-safe folder operations with `RLock`.
+- **Surgical Metadata Retrieval:** The script requests only specific fields (`imageMediaMetadata`, `videoMediaMetadata`, `createdTime`, `fileExtension`) to minimize API overhead.
+- **Caching:** Global `FOLDER_ID_CACHE` stores folder IDs to drastically reduce redundant API calls during the organization process.
+- **Pagination:** Handles large datasets by paginating through all files in the source folder.
 - **Error Handling:** Gracefully skips files with unparsable metadata.
-- **Folder Management:** Idempotent folder creation—checks for existence before creating new directories.
+- **Folder Management:** Idempotent folder creation—checks for existence and cache before creating new directories.
 
 ### Organization Logic
-- **Year:** 4-digit year (e.g., `2026`).
+- **Year:** 4-digit year (e.g., `2025`, `2026`).
 - **Month:** 2-digit padded month (e.g., `01`, `12`).
 - **Day:** Unpadded day (e.g., `1`, `2`, `22`).
 - **Filename:** Renamed to `HHMMSS.ext` based on capture time.
+- **Duplicate Handling:** If a file with the same timestamp already exists, a counter is appended (e.g., `HHMMSS_1.ext`, `HHMMSS_2.ext`).

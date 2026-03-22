@@ -2,20 +2,24 @@ import datetime
 import os
 
 def parse_date(file_metadata):
-    """Parses the capture time from Google Drive file metadata."""
+    """Parses the capture time from Google Drive file metadata (photos and videos)."""
+    # Try image metadata first
     created_time_str = file_metadata.get('imageMediaMetadata', {}).get('time')
     
+    # If not found, use createdTime (common for videos and files without EXIF)
     if not created_time_str:
         created_time_str = file_metadata.get('createdTime')
     
     if not created_time_str:
         return None
 
-    # Parse time: 2026:01:15 12:30:45 or 2026-01-15T12:30:45.000Z
+    # Parse time: YYYY:MM:DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS.mmmZ
     try:
         if 'T' in created_time_str:
+            # ISO 8601 format: 2025-03-22T12:30:45.000Z
             return datetime.datetime.strptime(created_time_str[:19], '%Y-%m-%dT%H:%M:%S')
         else:
+            # EXIF format: 2025:03:22 12:30:45
             return datetime.datetime.strptime(created_time_str, '%Y:%m:%d %H:%M:%S')
     except ValueError:
         return None

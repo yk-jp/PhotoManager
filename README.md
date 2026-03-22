@@ -14,6 +14,12 @@ A Python tool to organize photos in a Google Drive folder named "photo" by Year/
     - Use `.env.example` as a template.
 
 2.  **Install Dependencies**:
+    Create and activate a virtual environment (optional but recommended):
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+    ```
+    Install required libraries:
     ```bash
     pip install -r requirements.txt
     ```
@@ -27,8 +33,9 @@ A Python tool to organize photos in a Google Drive folder named "photo" by Year/
 
 ## Folder Structure
 The script will organize files inside your `photo` folder like this:
-`photo/2026/03/22/123045.jpg`
-- Year: `2026`
+`photo/2025/03/22/123045.jpg`
+- Year: `2025`
 - Month: `03` (padded)
 - Day: `22` (unpadded, e.g., `1`, `2`, `10`)
 - Image Name: Time of capture (`HHMMSS.ext`)
+- **Duplicates**: If multiple files have the same capture time, a counter is added (e.g., `123045_1.jpg`).

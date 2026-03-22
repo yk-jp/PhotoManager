@@ -3,14 +3,21 @@ import datetime
 from utils import parse_date, get_file_info
 
 class TestPhotoManager(unittest.TestCase):
-    def test_parse_date_image_metadata(self):
-        """Test parsing date from imageMediaMetadata."""
+    def test_parse_date_2025(self):
+        """Test parsing date from 2025 (verifying it's not restricted to 2026)."""
         file_metadata = {
-            'imageMediaMetadata': {'time': '2026:03:22 14:30:45'},
-            'createdTime': '2026-03-22T15:00:00.000Z'
+            'imageMediaMetadata': {'time': '2025:12:31 23:59:59'}
         }
-        expected = datetime.datetime(2026, 3, 22, 14, 30, 45)
+        expected = datetime.datetime(2025, 12, 31, 23, 59, 59)
         self.assertEqual(parse_date(file_metadata), expected)
+
+    def test_get_file_info_2025(self):
+        """Test get_file_info for a 2025 date."""
+        dt = datetime.datetime(2025, 5, 20, 10, 15, 30)
+        year, month, day, _ = get_file_info(dt, "vacation.jpg")
+        self.assertEqual(year, "2025")
+        self.assertEqual(month, "05")
+        self.assertEqual(day, "20")
 
     def test_parse_date_created_time(self):
         """Test parsing date from createdTime when imageMediaMetadata is missing."""
